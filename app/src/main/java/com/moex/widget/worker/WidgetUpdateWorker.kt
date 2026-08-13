@@ -236,7 +236,7 @@ else {
         Log.d(TAG, "updateSingleWidget: rendering chart bitmap")
         val displayMetrics = context.resources.displayMetrics
         val isTablet = context.resources.configuration.smallestScreenWidthDp >= 600
-        val labelTextSize = if (isTablet) 29f else 58f
+        val labelTextSize = 12f * displayMetrics.density
         val commonHeight = (200 * displayMetrics.density).toInt()
         val useDailyFormat = period != PERIOD_DAY
         
