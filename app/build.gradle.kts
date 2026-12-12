@@ -1,7 +1,37 @@
+import java.io.FileInputStream
+import java.io.FileOutputStream
+import java.util.Properties
+
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
     id("com.google.devtools.ksp") version "1.9.20-1.0.14"
+}
+
+val versionPropsFile = file("version.properties")
+val versionProps = Properties().apply {
+    if (versionPropsFile.exists()) {
+        FileInputStream(versionPropsFile).use { load(it) }
+    } else {
+        setProperty("VERSION_CODE", "5")
+        setProperty("VERSION_NAME", "1.2")
+        FileOutputStream(versionPropsFile).use { store(it, "Version Properties") }
+    }
+}
+
+val isReleaseTask = gradle.startParameter.taskNames.any { task ->
+    task.contains("release", ignoreCase = true)
+}
+
+var currentVersionCode = (versionProps.getProperty("VERSION_CODE") ?: "5").toInt()
+var currentVersionName = versionProps.getProperty("VERSION_NAME") ?: "1.2"
+
+if (isReleaseTask) {
+    currentVersionCode += 1
+    versionProps.setProperty("VERSION_CODE", currentVersionCode.toString())
+    FileOutputStream(versionPropsFile).use {
+        versionProps.store(it, "Auto-incremented on release build")
+    }
 }
 
 android {
@@ -11,7 +41,7 @@ android {
     signingConfigs {
         create("release") {
             storeFile = file("C:/Users/Владелец/Documents/Android Keystore/MOEXWidget")
-            storePassword = "password" // User mentioned generic passwords or I'll use placeholders for now, but wait, I can't know the password.
+            storePassword = "password"
             keyAlias = "MOEXWidget"
             keyPassword = "password"
         }
@@ -21,8 +51,8 @@ android {
         applicationId = "com.stock.crypto.widget"
         minSdk = 26
         targetSdk = 35
-        versionCode = 5
-        versionName = "1.2"
+        versionCode = currentVersionCode
+        versionName = currentVersionName
     }
 
     buildTypes {

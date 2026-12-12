@@ -12,6 +12,11 @@ local.properties
 # Build artifacts
 *.aab
 *.apk
+app/release/
+
+# Assistant Artifacts & Certs
+.artifacts/
+*.pem
 
 # Capture logs
 captures/

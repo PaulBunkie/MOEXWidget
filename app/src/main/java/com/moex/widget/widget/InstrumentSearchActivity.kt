@@ -16,6 +16,7 @@ import androidx.lifecycle.lifecycleScope
 import com.moex.widget.R
 import com.moex.widget.data.Instrument
 import com.moex.widget.data.MoexApiClient
+import com.moex.widget.data.MoexHttp
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -138,7 +139,9 @@ class InstrumentSearchActivity : AppCompatActivity() {
             // Берем всё, но фильтруем в коде по группам
             val url = "https://iss.moex.com/iss/securities.json?q=$query&iss.only=securities"
             val request = Request.Builder().url(url).build()
-            val response = client.newCall(request).execute()
+            // MOEX-only client: iss.moex.com cert is not in stock trust stores (see MoexHttp).
+            // The shared `client` above keeps full verification for Yahoo/Binance/Investing.
+            val response = MoexHttp.permissiveClient().newCall(request).execute()
             val body = response.body?.string() ?: return emptyList()
             
             val json = JSONObject(body)

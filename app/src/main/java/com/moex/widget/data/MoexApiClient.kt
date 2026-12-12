@@ -6,14 +6,11 @@ import android.net.NetworkCapabilities
 import android.util.Log
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import okhttp3.OkHttpClient
 import okhttp3.Request
-import org.json.JSONArray
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 import java.util.TimeZone
-import java.util.concurrent.TimeUnit
 
 /**
  * Client for Moscow Exchange ISS API.
@@ -24,10 +21,10 @@ class MoexApiClient(context: Context, private val ticker: String = "SBER") : Pri
 
     private val prefs = context.getSharedPreferences("moex_metadata", Context.MODE_PRIVATE)
 
-    private val client = OkHttpClient.Builder()
-        .connectTimeout(15, TimeUnit.SECONDS)
-        .readTimeout(15, TimeUnit.SECONDS)
-        .build()
+    // Every request in this class goes to iss.moex.com, whose certificate now
+    // chains to the Russian Trusted Root CA absent from stock trust stores.
+    // See MoexHttp: verification disabled for MOEX hosts only.
+    private val client = MoexHttp.permissiveClient()
 
     private val connectivityManager =
         context.getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager
