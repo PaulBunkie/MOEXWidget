@@ -36,7 +36,7 @@ if (isReleaseTask) {
 
 android {
     namespace = "com.moex.widget"
-    compileSdk = 35
+    compileSdk = 36
 
     signingConfigs {
         create("release") {
@@ -50,7 +50,7 @@ android {
     defaultConfig {
         applicationId = "com.stock.crypto.widget"
         minSdk = 26
-        targetSdk = 35
+        targetSdk = 36
         versionCode = currentVersionCode
         versionName = currentVersionName
     }
